@@ -3,9 +3,9 @@ Horizontal  {
 }
 
 TextArea {
-    width: 50%;
+    width: 100%;
 }
 
 Markdown {
-    width: 50%;
+    width: 100%;
 }

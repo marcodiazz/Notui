@@ -1,6 +1,10 @@
+from this import s
+
+from textual import events
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Markdown, MarkdownViewer, TextArea
+from textual.widgets import Footer, Markdown, TextArea
 
 EXAMPLE_MARKDOWN = """\
 # Markdown Viewer
@@ -64,8 +68,12 @@ EXAMPLE_MARKDOWN = """\
 
 class MarkdownApp(App):
     CSS_PATH = "app.css"
+    BINDINGS = [
+        Binding("ctrl+e", "toggle_focus", "Edit/Preview", show=True, priority=True),
+    ]
     show_tree = True
     content = EXAMPLE_MARKDOWN
+    is_editing = False
 
     def on_mount(self) -> None:
         self.theme = "dracula"
@@ -73,12 +81,32 @@ class MarkdownApp(App):
     def compose(self) -> ComposeResult:
         self.editor = TextArea()
         self.preview = Markdown()
+        self.editor.display = True
+        self.preview.display = False
         self.editor.language = "markdown"
 
-        yield Horizontal(self.editor, self.preview)
+        yield self.editor
+        yield self.preview
+        yield Footer()
 
     def on_text_area_changed(self, event: TextArea.Changed) -> None:
         self.preview.update(event.control.text)
+
+    def action_toggle_focus(self) -> None:
+        self.is_editing = not self.is_editing
+        if self.is_editing:
+            self.preview.display = False
+            self.editor.display = True
+            self.editor.focus()
+
+        else:
+            self.editor.display = False
+            self.preview.display = True
+            self.preview.focus()
+
+    # def on_key(self, event: events.Key) -> None:
+    #     if event.key == "ctrl+e":
+    #         self.toggle_focus()
 
 
 if __name__ == "__main__":
